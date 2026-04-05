@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Калькулятор экономической эффективности модульной станции РЗМ</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a472a 0%, #0d2b1a 100%);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: #2d6a4f;
+            color: white;
+            padding: 25px 30px;
+            text-align: center;
+        }
+        .header h1 {
+            margin: 0;
+            font-size: 24px;
+        }
+        .header p {
+            margin: 10px 0 0;
+            opacity: 0.9;
+        }
+        .content {
+            padding: 30px;
+        }
+        .two-columns {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+        }
+        .input-panel {
+            flex: 1;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+        }
+        .results-panel {
+            flex: 1;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 100%);
+            padding: 20px;
+            border-radius: 15px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #1b5e20;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        .input-group input:focus {
+            border-color: #2d6a4f;
+            outline: none;
+        }
+        .input-group .hint {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .result-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .result-card h3 {
+            margin: 0 0 5px;
+            color: #1b5e20;
+            font-size: 16px;
+        }
+        .result-card .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2d6a4f;
+        }
+        .result-card .sub {
+            font-size: 12px;
+            color: #666;
+        }
+        .profit {
+            background: #2d6a4f;
+            color: white;
+        }
+        .profit .value {
+            color: white;
+        }
+        .profit h3 {
+            color: white;
+        }
+        .button {
+            background: #2d6a4f;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-top: 15px;
+        }
+        .button:hover {
+            background: #1b5e20;
+            transform: scale(1.02);
+        }
+        .footer {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: center;
+            font-size: 12px;
+            color: #666;
+            border-top: 1px solid #ddd;
+        }
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+        hr {
+            margin: 20px 0;
+            border: none;
+            height: 1px;
+            background: #ddd;
+        }
+        .note {
+            background: #fff3e0;
+            padding: 15px;
+            border-radius: 10px;
+            margin-top: 20px;
+            font-size: 13px;
+            border-left: 4px solid #ff9800;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>📊 Калькулятор экономической эффективности</h1>
+        <p>Модульная станция по переработке техногенных отходов в редкоземельные металлы и неодимовые магниты</p>
+    </div>
+
+    <div class="content">
+        <div class="two-columns">
+            <!-- Левая панель - входные параметры -->
+            <div class="input-panel">
+                <h3>📥 Входные параметры</h3>
+                
+                <div class="input-group">
+                    <label>💰 Цена РЗМ (руб/тонну)</label>
+                    <input type="number" id="priceRZM" value="450000">
+                    <div class="hint">Базовая цена: 450 000 руб/тонну</div>
+                </div>
+
+                <div class="input-group">
+                    <label>🧲 Цена неодимовых магнитов (руб/тонну)</label>
+                    <input type="number" id="priceMag" value="3000000">
+                    <div class="hint">Базовая цена: 3 000 000 руб/тонну (диапазон 2–4,5 млн руб)</div>
+                </div>
+
+                <div class="input-group">
+                    <label>⚙️ Объем производства РЗМ (тонн/год)</label>
+                    <input type="number" id="volumeRZM" value="450">
+                    <div class="hint">Базовая мощность: 450 тонн/год</div>
+                </div>
+
+                <div class="input-group">
+                    <label>🧲 Объем производства магнитов (тонн/год)</label>
+                    <input type="number" id="volumeMag" value="124.5">
+                    <div class="hint">Базовая мощность: 124,5 тонн/год</div>
+                </div>
+
+                <div class="input-group">
+                    <label>🏭 Капитальные затраты CAPEX (млн руб)</label>
+                    <input type="number" id="capex" value="479">
+                    <div class="hint">База: 479 млн руб (оборудование + стройка + реагенты)</div>
+                </div>
+
+                <div class="input-group">
+                    <label>📉 Ежегодные эксплуатационные расходы OPEX (млн руб/год)</label>
+                    <input type="number" id="opex" value="101.3">
+                    <div class="hint">База: 101,3 млн руб/год (ФОТ, энергия, реагенты, обслуживание)</div>
+                </div>
+
+                <button class="button" onclick="calculate()">🔄 ПЕРЕСЧИТАТЬ</button>
+            </div>
+
+            <!-- Правая панель - результаты -->
+            <div class="results-panel" id="results">
+                <h3>📈 Результаты расчета</h3>
+                <div class="result-card">
+                    <h3>💰 Годовой доход</h3>
+                    <div class="value" id="revenue">0 ₽</div>
+                    <div class="sub">от продажи РЗМ и магнитов</div>
+                </div>
+                <div class="result-card profit">
+                    <h3>💵 Годовая прибыль (EBIT)</h3>
+                    <div class="value" id="profit">0 ₽</div>
+                    <div class="sub">доход минус эксплуатационные расходы</div>
+                </div>
+                <div class="grid-2">
+                    <div class="result-card">
+                        <h3>⏱️ Простой срок окупаемости</h3>
+                        <div class="value" id="payback">0</div>
+                        <div class="sub">лет</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>📊 Рентабельность (ROCE)</h3>
+                        <div class="value" id="roce">0%</div>
+                        <div class="sub">прибыль / CAPEX</div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="result-card">
+                        <h3>📈 NPV за 5 лет (r=15%)</h3>
+                        <div class="value" id="npv">0 ₽</div>
+                        <div class="sub">чистая приведенная стоимость</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>🎯 Точка безубыточности</h3>
+                        <div class="value" id="bep">0</div>
+                        <div class="sub">тонн/год (в пересчете на РЗМ)</div>
+                    </div>
+                </div>
+                <div class="grid-2">
+                    <div class="result-card">
+                        <h3>🏭 Рабочие места</h3>
+                        <div class="value" id="jobs">57</div>
+                        <div class="sub">человек</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>💹 IRR</h3>
+                        <div class="value" id="irr">0%</div>
+                        <div class="sub">внутренняя норма доходности</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="note">
+            <strong>📌 Примечания к расчетам:</strong>
+            <ul style="margin: 8px 0 0 20px;">
+                <li>Расчеты выполнены автором на основе собранных данных и смет</li>
+                <li>Точка безубыточности рассчитана при условии: постоянные затраты ≈ 70 млн руб/год, маржинальная прибыль ≈ 1,13 млн руб/тонну</li>
+                <li>NPV рассчитан со ставкой дисконтирования 15% (WACC)</li>
+                <li>Количество рабочих мест: 57 человек (базовая комплектация станции)</li>
+                <li>IRR рассчитан приближенно на основе соотношения прибыли и CAPEX</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>© 2026 — Расчеты выполнены в рамках исследовательской работы по направлению «Экономика»</p>
+        <p>Калькулятор разработан автором. Все данные основаны на самостоятельно выполненных расчетах.</p>
+    </div>
+</div>
+
+<script>
+    function calculate() {
+        // Получаем значения
+        let priceRZM = parseFloat(document.getElementById('priceRZM').value);
+        let priceMag = parseFloat(document.getElementById('priceMag').value);
+        let volumeRZM = parseFloat(document.getElementById('volumeRZM').value);
+        let volumeMag = parseFloat(document.getElementById('volumeMag').value);
+        let capex = parseFloat(document.getElementById('capex').value);
+        let opex = parseFloat(document.getElementById('opex').value);
+
+        // Проверка на корректность
+        if (isNaN(priceRZM)) priceRZM = 450000;
+        if (isNaN(priceMag)) priceMag = 3000000;
+        if (isNaN(volumeRZM)) volumeRZM = 450;
+        if (isNaN(volumeMag)) volumeMag = 124.5;
+        if (isNaN(capex)) capex = 479;
+        if (isNaN(opex)) opex = 101.3;
+
+        // Расчет дохода
+        let revenueRZM = priceRZM * volumeRZM;
+        let revenueMag = priceMag * volumeMag;
+        let revenue = revenueRZM + revenueMag;
+
+        // Прибыль
+        let profit = revenue - opex * 1000000;
+
+        // Окупаемость
+        let payback = capex * 1000000 / profit;
+
+        // ROCE
+        let roce = (profit / (capex * 1000000)) * 100;
+
+        // NPV за 5 лет (ставка 15%)
+        let rate = 0.15;
+        let npv = -capex * 1000000;
+        for (let t = 1; t <= 5; t++) {
+            npv += profit / Math.pow(1 + rate, t);
+        }
+
+        // Точка безубыточности (постоянные затраты ~70 млн руб/год, маржинальная прибыль ~1,13 млн руб/тонну)
+        let fixedCosts = 70000000;
+        let marginPerTon = 1130000;
+        let bep = fixedCosts / marginPerTon;
+
+        // IRR (приближенный расчет через решение уравнения)
+        // Упрощенно: IRR ≈ (прибыль / CAPEX) * 100% для быстрой окупаемости
+        let irr = (profit / (capex * 1000000)) * 100;
+        if (irr > 300) irr = 300;
+
+        // Рабочие места (пропорционально объему, но с базой 57 при 450 тонн РЗМ)
+        let baseVolume = 450;
+        let baseJobs = 57;
+        let jobs = Math.round(baseJobs * (volumeRZM / baseVolume));
+
+        // Форматирование чисел
+        function formatMoney(value) {
+            if (value >= 1000000000) {
+                return (value / 1000000000).toFixed(2) + ' млрд ₽';
+            } else if (value >= 1000000) {
+                return (value / 1000000).toFixed(2) + ' млн ₽';
+            }
+            return value.toFixed(0) + ' ₽';
+        }
+
+        // Вывод результатов
+        document.getElementById('revenue').innerHTML = formatMoney(revenue);
+        document.getElementById('profit').innerHTML = formatMoney(profit);
+        
+        if (payback < 1) {
+            let months = (payback * 12).toFixed(1);
+            document.getElementById('payback').innerHTML = months + ' месяцев';
+        } else {
+            document.getElementById('payback').innerHTML = payback.toFixed(2) + ' лет';
+        }
+        
+        document.getElementById('roce').innerHTML = roce.toFixed(1) + '%';
+        document.getElementById('npv').innerHTML = formatMoney(npv);
+        document.getElementById('bep').innerHTML = bep.toFixed(0) + ' тонн/год';
+        document.getElementById('jobs').innerHTML = jobs;
+        document.getElementById('irr').innerHTML = irr.toFixed(1) + '%';
+    }
+
+    // Запускаем расчет при загрузке страницы
+    window.onload = function() {
+        calculate();
+    };
+</script>
+</body>
+</html>
